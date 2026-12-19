@@ -1,0 +1,333 @@
+/* Desktop & Tablet Only Styles — Strictly scoped to >= 768px and .rns-desktop-root */
+@media (min-width: 768px) {
+  .rns-desktop-root {
+    min-height: 100dvh;
+    min-height: -webkit-fill-available;
+    width: 100%;
+    background:
+      radial-gradient(1100px 620px at 6% 4%, rgba(113, 223, 208, 0.22), transparent 58%),
+      radial-gradient(980px 580px at 94% 8%, rgba(40, 120, 240, 0.14), transparent 60%),
+      radial-gradient(840px 520px at 50% 98%, rgba(200, 243, 107, 0.10), transparent 60%),
+      var(--bg-pearl);
+    color: var(--ink-graphite);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .rns-desktop-root ~ .rns-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+  }
+
+  .rns-desktop-nav {
+    position: sticky;
+    top: 14px;
+    z-index: 35;
+    width: calc(100% - 48px);
+    max-width: 1280px;
+    margin: 14px auto 0;
+    padding: 10px 18px;
+    border-radius: 26px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.86) 0%, rgba(245, 248, 247, 0.78) 100%);
+    backdrop-filter: blur(22px) saturate(175%);
+    -webkit-backdrop-filter: blur(22px) saturate(175%);
+    border: 1.5px solid rgba(255, 255, 255, 0.96);
+    box-shadow:
+      0 18px 42px -12px rgba(23, 45, 59, 0.14),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .rns-desktop-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(230, 239, 239, 0.65);
+  }
+
+  .rns-desktop-nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 8px 15px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s var(--spring-ease);
+    white-space: nowrap;
+  }
+
+  .rns-desktop-nav-btn.is-active {
+    background: #FFFFFF;
+    color: var(--ocean-deep);
+    box-shadow: 0 4px 12px -2px rgba(18, 91, 206, 0.16);
+  }
+
+  .rns-desktop-container {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 28px 24px 64px;
+    flex: 1;
+  }
+
+  /* 12-Column Swiss Grid */
+  .rns-d-grid-12 {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+
+  .rns-d-col-8 { grid-column: span 8; }
+  .rns-d-col-4 { grid-column: span 4; }
+  .rns-d-col-7 { grid-column: span 7; }
+  .rns-d-col-5 { grid-column: span 5; position: sticky; top: 88px; }
+
+  .rns-d-shops-grid,
+  .rns-desktop-root .rns-fav-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .rns-d-kpi-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  /* Desktop 3-Part Editorial Offers Spotlight */
+  .rns-offers-spotlight-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .rns-offer-slot-featured {
+    position: relative;
+    border-radius: 30px;
+    min-height: 416px;
+    overflow: hidden;
+    box-shadow: var(--shadow-float);
+    border: 1.5px solid rgba(255, 255, 255, 0.96);
+    isolation: isolate;
+  }
+
+  .rns-offer-featured-card {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 30px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+
+  .rns-offer-featured-content {
+    position: relative;
+    z-index: 1;
+    color: #FFFFFF;
+  }
+
+  .rns-offer-featured-title {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 2.5vw, 34px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: #FFFFFF;
+    text-shadow: 0 2px 12px rgba(23, 45, 59, 0.35);
+  }
+
+  .rns-offer-featured-desc {
+    margin-top: 8px;
+    font-size: 14.5px;
+    line-height: 1.48;
+    color: rgba(245, 248, 247, 0.94);
+    max-width: 440px;
+  }
+
+  .rns-offer-actions-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+
+  .rns-offers-secondary-stack {
+    display: grid;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .rns-offer-slot-secondary {
+    position: relative;
+    border-radius: 26px;
+    min-height: 200px;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+    border: 1.5px solid rgba(255, 255, 255, 0.96);
+    isolation: isolate;
+  }
+
+  .rns-offer-secondary-card {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 26px;
+    padding: 18px 20px;
+    cursor: pointer;
+    display: flex;
+  }
+
+  .rns-offer-secondary-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .rns-offer-secondary-bottom {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .rns-offer-secondary-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+    text-shadow: 0 2px 10px rgba(23, 45, 59, 0.32);
+  }
+
+  .rns-offer-secondary-desc {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: rgba(245, 248, 247, 0.92);
+    max-width: 340px;
+  }
+
+  /* Dedicated Offers Page Desktop Layout */
+  .rns-offers-page-hero {
+    min-height: 236px;
+    padding: 28px 32px;
+    border-radius: 32px;
+    margin-bottom: 24px;
+  }
+
+  .rns-offers-page-hero-inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+  }
+
+  .rns-offers-page-hero-highlight {
+    width: 340px;
+    flex-shrink: 0;
+  }
+
+  .rns-offers-page-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  /* Compact 6-Category Visual Service Discovery Grid */
+  .rns-svc-grid-desktop {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  /* Tablet & Small Laptop Adaptation (768px - 1023px) */
+  @media (max-width: 1023px) {
+    .rns-desktop-nav {
+      width: calc(100% - 28px);
+      padding: 10px 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .rns-desktop-nav-links {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .rns-desktop-nav-links::-webkit-scrollbar {
+      display: none;
+    }
+
+    .rns-d-col-8,
+    .rns-d-col-4,
+    .rns-d-col-7,
+    .rns-d-col-5 {
+      grid-column: span 12;
+      position: static;
+    }
+
+    .rns-d-kpi-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rns-offers-spotlight-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .rns-offer-slot-featured {
+      min-height: 320px;
+    }
+
+    .rns-offers-secondary-stack {
+      grid-template-rows: none;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rns-offers-page-hero-inner {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .rns-offers-page-hero-highlight {
+      width: 100%;
+    }
+
+    .rns-offers-page-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rns-svc-grid-desktop {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+}

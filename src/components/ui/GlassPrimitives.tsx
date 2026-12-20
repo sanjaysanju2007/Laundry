@@ -7,10 +7,10 @@ import {
   Shirt,
   Sparkles,
   Wind,
-  X,
   Zap,
 } from 'lucide-react';
 import { formatINR } from '../../data/mockData';
+import { LiquidGlassBottomSheet } from './LiquidGlassBottomSheet';
 
 export const RinselyLogo: React.FC<{ size?: 'sm' | 'md' | 'lg'; showTagline?: boolean }> = ({
   size = 'md',
@@ -158,45 +158,15 @@ export const BottomSheet: React.FC<{
   subtitle?: string;
   children: React.ReactNode;
 }> = ({ open, onClose, title, subtitle, children }) => {
-  if (!open) return null;
-
   return (
-    <div className="rns-sheet-backdrop" onClick={onClose} role="dialog" aria-modal="true">
-      <div className="rns-sheet-panel" onClick={(e) => e.stopPropagation()}>
-        <div className="rns-sheet-handle" />
-        {(title || subtitle) && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'flex-start',
-              justifyContent: 'space-between',
-              padding: '6px 20px 14px',
-              borderBottom: '1px solid rgba(32, 35, 49, 0.06)',
-              gap: 12,
-            }}
-          >
-            <div>
-              {title && (
-                <h3 style={{ fontSize: 18, fontWeight: 700, color: 'var(--ink-graphite)' }}>{title}</h3>
-              )}
-              {subtitle && (
-                <p style={{ fontSize: 12.5, color: 'var(--ink-muted)', marginTop: 2 }}>{subtitle}</p>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close"
-              className="rns-btn rns-btn-soft rns-btn-icon"
-              style={{ width: 34, height: 34, flexShrink: 0 }}
-            >
-              <X size={16} />
-            </button>
-          </div>
-        )}
-        <div style={{ overflowY: 'auto', padding: '16px 20px max(28px, env(safe-area-inset-bottom))', flex: 1 }}>{children}</div>
-      </div>
-    </div>
+    <LiquidGlassBottomSheet
+      open={open}
+      onClose={onClose}
+      title={title}
+      subtitle={subtitle}
+    >
+      {children}
+    </LiquidGlassBottomSheet>
   );
 };
 

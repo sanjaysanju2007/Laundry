@@ -26,6 +26,7 @@ import type {
   VaultPerspective,
 } from '../../types/rinsely';
 import { ORDER_STAGES } from '../../types/rinsely';
+import { AquaBackground } from '../ui/AquaBackground';
 import { RinselyLogo } from '../ui/GlassPrimitives';
 import { ShopCard } from '../ui/ShopCard';
 import { OffersPage } from '../customer/OffersPage';
@@ -181,6 +182,7 @@ export const DesktopApp: React.FC<DesktopAppProps> = ({
 
   return (
     <div className={`rns-desktop-root ${reducedMotion ? 'reduced-motion' : ''}`}>
+      <AquaBackground variant="desktop" reducedMotion={reducedMotion} />
       {/* Sticky Liquid Glass Desktop Navigation */}
       <header className="rns-desktop-nav">
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>

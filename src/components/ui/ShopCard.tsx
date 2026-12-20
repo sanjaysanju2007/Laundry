@@ -1,7 +1,9 @@
-import React from 'react';
-import { Heart, MapPin, Star } from 'lucide-react';
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { ArrowRight, MapPin, ShieldCheck, Star } from 'lucide-react';
 import { formatINR } from '../../data/mockData';
 import type { LaundryShop, ServiceCategoryId } from '../../types/rinsely';
+import { ElasticFavoriteButton } from './ElasticFavoriteButton';
 import { PriceDisplay, StatusBadge } from './GlassPrimitives';
 
 interface ShopCardProps {
@@ -21,6 +23,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
   compact = false,
   selectedCategory = 'all',
 }) => {
+  const [tilt, setTilt] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const matchingItems =
     selectedCategory !== 'all'
       ? shop.priceList.filter((item) => item.categoryId === selectedCategory)
@@ -30,11 +33,22 @@ export const ShopCard: React.FC<ShopCardProps> = ({
       ? Math.min(...matchingItems.map((item) => item.price))
       : shop.startingPrice;
   return (
-    <div
-      className="rns-card"
+    <motion.div
+      className="rns-card rns-shop-card"
       onClick={() => onSelect(shop)}
       role="button"
       tabIndex={0}
+      onPointerMove={(e) => {
+        if (e.pointerType !== 'mouse') return;
+        const rect = e.currentTarget.getBoundingClientRect();
+        const dx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2);
+        const dy = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2);
+        setTilt({ x: dx * 3, y: dy * 3 });
+      }}
+      onPointerLeave={() => setTilt({ x: 0, y: 0 })}
+      animate={{ x: tilt.x * 0.4, y: tilt.y * 0.4 }}
+      whileTap={{ scale: 0.985 }}
+      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -44,16 +58,15 @@ export const ShopCard: React.FC<ShopCardProps> = ({
       style={{
         cursor: 'pointer',
         overflow: 'hidden',
-        minWidth: compact ? 256 : undefined,
-        maxWidth: compact ? 256 : undefined,
-        transition: 'transform 0.24s var(--spring-ease), box-shadow 0.24s var(--spring-ease)',
+        minWidth: compact ? 264 : undefined,
+        maxWidth: compact ? 264 : undefined,
       }}
     >
       <div
         className="rns-media-clip"
         style={{
           position: 'relative',
-          minHeight: compact ? 140 : 172,
+          height: compact ? 152 : 188,
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
@@ -64,6 +77,8 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         <img
           src={shop.image}
           alt={shop.name}
+          loading="lazy"
+          decoding="async"
           style={{
             position: 'absolute',
             inset: 0,
@@ -78,7 +93,7 @@ export const ShopCard: React.FC<ShopCardProps> = ({
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'linear-gradient(180deg, rgba(32,35,49,0.04) 40%, rgba(32,35,49,0.48) 100%)',
+            background: 'linear-gradient(180deg, rgba(23,45,59,0.06) 35%, rgba(23,45,59,0.52) 100%)',
             pointerEvents: 'none',
           }}
         />
@@ -92,53 +107,20 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             gap: 8,
           }}
         >
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
             {shop.verified && (
-              <span
-                className="rns-glass-strong"
-                style={{
-                  padding: '4px 9px',
-                  borderRadius: 999,
-                  fontSize: 10.5,
-                  fontWeight: 700,
-                  color: 'var(--accent-blue)',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 4,
-                }}
-              >
+              <span className="rns-shop-badge-verified">
+                <ShieldCheck size={11.5} strokeWidth={2.5} />
                 Verified
               </span>
             )}
             {shop.expressAvailable && <StatusBadge variant="express" label="Express" />}
           </div>
 
-          <button
-            type="button"
-            aria-label={isFavorite ? 'Remove from favorites' : 'Save to favorites'}
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleFavorite(shop.id);
-            }}
-            className="rns-glass-strong"
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              flexShrink: 0,
-            }}
-          >
-            <Heart
-              size={15}
-              fill={isFavorite ? '#DF3F58' : 'none'}
-              color={isFavorite ? '#DF3F58' : '#202331'}
-              strokeWidth={2.2}
-            />
-          </button>
+          <ElasticFavoriteButton
+            isFavorite={isFavorite}
+            onToggle={() => onToggleFavorite(shop.id)}
+          />
         </div>
 
         <div
@@ -152,7 +134,16 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             color: '#fff',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 600 }}>
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 4,
+              fontSize: 12,
+              fontWeight: 600,
+              textShadow: '0 1px 4px rgba(0,0,0,0.35)',
+            }}
+          >
             <MapPin size={13} />
             <span>{shop.distanceKm} km away</span>
           </div>
@@ -162,11 +153,14 @@ export const ShopCard: React.FC<ShopCardProps> = ({
               alignItems: 'center',
               gap: 4,
               background: 'rgba(255,255,255,0.92)',
+              backdropFilter: 'blur(10px)',
+              WebkitBackdropFilter: 'blur(10px)',
               color: 'var(--ink-graphite)',
-              padding: '3px 8px',
+              padding: '3px 9px',
               borderRadius: 99,
               fontSize: 11.5,
               fontWeight: 700,
+              boxShadow: '0 4px 12px rgba(23,45,59,0.16)',
             }}
           >
             <Star size={12} fill="#F59E0B" color="#F59E0B" />
@@ -176,8 +170,8 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         </div>
       </div>
 
-      <div style={{ padding: compact ? '14px 16px' : '16px 18px' }}>
-        <h4 className="rns-type-card" style={{ marginBottom: 4 }}>
+      <div style={{ padding: compact ? '14px 15px' : '16px 18px' }}>
+        <h4 className="rns-type-card" style={{ marginBottom: 4, color: 'var(--ink-graphite)' }}>
           {shop.name}
         </h4>
         <div className="rns-type-support" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -189,11 +183,13 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         </div>
 
         <p
-          className="rns-type-label"
           style={{
-            marginTop: 8,
+            marginTop: 7,
+            fontSize: 13,
+            lineHeight: 1.4,
+            color: 'var(--ink-secondary)',
             display: '-webkit-box',
-            WebkitLineClamp: 1,
+            WebkitLineClamp: 2,
             WebkitBoxOrient: 'vertical',
             overflow: 'hidden',
           }}
@@ -204,11 +200,11 @@ export const ShopCard: React.FC<ShopCardProps> = ({
         {matchingItems.length > 0 && (
           <div
             style={{
-              marginTop: 8,
+              marginTop: 9,
               display: 'flex',
               flexDirection: 'column',
               gap: 4,
-              padding: '7px 9px',
+              padding: '7px 10px',
               borderRadius: 12,
               background: 'rgba(22, 184, 166, 0.08)',
               border: '1px solid rgba(22, 184, 166, 0.22)',
@@ -250,28 +246,28 @@ export const ShopCard: React.FC<ShopCardProps> = ({
             alignItems: 'center',
             justifyContent: 'space-between',
             marginTop: 12,
-            paddingTop: 10,
-            borderTop: '1px solid rgba(37, 37, 58, 0.06)',
+            paddingTop: 11,
+            borderTop: '1px solid rgba(23, 45, 59, 0.07)',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-            <span className="rns-type-label">From</span>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
+            <span className="rns-type-label" style={{ fontSize: 12 }}>From</span>
             <PriceDisplay amount={effectiveStartingPrice} size="sm" />
           </div>
           <span
             style={{
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: 600,
-              color: 'var(--ocean-blue)',
+              color: '#125BCE',
               display: 'inline-flex',
               alignItems: 'center',
               gap: 4,
             }}
           >
-            View shop
+            View shop <ArrowRight size={14} strokeWidth={2.3} />
           </span>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };

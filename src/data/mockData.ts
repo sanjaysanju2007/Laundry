@@ -50,8 +50,8 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
   },
   {
     id: 'premium-iron',
-    name: 'Premium Ironing',
-    shortDesc: 'Zero-crease sunlit steam studio',
+    name: 'Ironing',
+    shortDesc: 'Crisp steam press for daily wear',
     startingPrice: 25,
     unit: 'per piece',
     turnaround: '12 hrs',
@@ -88,7 +88,7 @@ export const SHOPS: LaundryShop[] = [
   {
     id: 'shop-atelier-blanc',
     name: 'Atelier Blanc Care',
-    tagline: 'Organic hydrocarbon dry-clean & crisp linen care',
+    tagline: 'Fresh linen and careful dry cleaning.',
     image: '/images/shop-atelier.jpg',
     gallery: ['/images/shop-atelier.jpg', '/images/shop-steam.jpg', '/images/hero-fabric.jpg'],
     distanceKm: 0.8,
@@ -135,7 +135,7 @@ export const SHOPS: LaundryShop[] = [
   {
     id: 'shop-steam-studio',
     name: 'Veloce Steam Studio',
-    tagline: 'Same-day express pressing & office wardrobe care',
+    tagline: 'Fast steam ironing for everyday and office wear.',
     image: '/images/shop-steam.jpg',
     gallery: ['/images/shop-steam.jpg', '/images/shop-atelier.jpg'],
     distanceKm: 1.4,
@@ -171,7 +171,7 @@ export const SHOPS: LaundryShop[] = [
   {
     id: 'shop-sole-sanctuary',
     name: 'Sole & Suede Sanctuary',
-    tagline: 'Precision sneaker restoration & luxury fabric care',
+    tagline: 'Deep sneaker cleaning and delicate fabric care.',
     image: '/images/shop-sneaker.jpg',
     gallery: ['/images/shop-sneaker.jpg', '/images/hero-fabric.jpg'],
     distanceKm: 2.1,
@@ -208,7 +208,7 @@ export const SHOPS: LaundryShop[] = [
   {
     id: 'shop-cloud-linen',
     name: 'CloudNine Linen House',
-    tagline: 'Hypoallergenic wash, baby-safe detergents & home textiles',
+    tagline: 'Gentle washes for daily clothes and bedding.',
     image: '/images/hero-fabric.jpg',
     gallery: ['/images/hero-fabric.jpg', '/images/shop-atelier.jpg'],
     distanceKm: 2.7,

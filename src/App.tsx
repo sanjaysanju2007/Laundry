@@ -28,8 +28,10 @@ import type {
   VaultPerspective,
 } from './types/rinsely';
 import { AdminConsoleModal } from './components/admin/AdminConsoleModal';
+import { AnimatedPageTransition } from './components/ui/AnimatedPageTransition';
+import { AquaBackground } from './components/ui/AquaBackground';
 import { BottomSheet, RinselyLogo } from './components/ui/GlassPrimitives';
-import { FloatingNav } from './components/ui/FloatingNav';
+import { LiquidGlassNavigation } from './components/ui/LiquidGlassNavigation';
 import { OnboardingFlow } from './components/onboarding/OnboardingFlow';
 import { HomeScreen } from './components/customer/HomeScreen';
 import { ExploreScreen } from './components/customer/ExploreScreen';
@@ -376,6 +378,7 @@ export function App() {
         />
       ) : (
       <div className={`rns-stage ${reducedMotion ? 'reduced-motion' : ''}`}>
+      <AquaBackground variant="mobile" reducedMotion={reducedMotion} />
       {/* Desktop Studio Controls (Hidden on Mobile) */}
       <div className="rns-topbar-studio">
         <RinselyLogo size="sm" showTagline />
@@ -452,9 +455,10 @@ export function App() {
         ) : (
           <>
             <div className="rns-scroll-area">
-              {role === 'customer' || loggedInPartner?.verificationStatus !== 'approved' ? (
-                <>
-                  {customerTab === 'home' && (
+              <AnimatePresence mode="wait" initial={false}>
+                {role === 'customer' || loggedInPartner?.verificationStatus !== 'approved' ? (
+                  <AnimatedPageTransition key={`cust-${customerTab}`} pageKey={`cust-${customerTab}`}>
+                    {customerTab === 'home' && (
                     <HomeScreen
                       userName={userName}
                       currentAddress={currentAddress}
@@ -547,9 +551,9 @@ export function App() {
                       onOpenVault={() => openVault('customer')}
                     />
                   )}
-                </>
-              ) : (
-                <>
+                  </AnimatedPageTransition>
+                ) : (
+                  <AnimatedPageTransition key={`part-${partnerTab}`} pageKey={`part-${partnerTab}`}>
                   {partnerTab === 'overview' && (
                     <PartnerOverviewScreen
                       orders={orders}
@@ -586,12 +590,13 @@ export function App() {
                       }}
                     />
                   )}
-                </>
-              )}
+                  </AnimatedPageTransition>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* Floating Liquid Glass Bottom Navigation */}
-            <FloatingNav
+            <LiquidGlassNavigation
               role={role}
               customerTab={customerTab}
               partnerTab={partnerTab}

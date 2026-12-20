@@ -10,9 +10,13 @@ import {
   ShieldCheck,
   Sparkles,
   User,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import type { LaundryShop, SavedAddress } from '../../types/rinsely';
+import { useUISound } from '../../hooks/useUISound';
 import { BottomSheet, StatusBadge } from '../ui/GlassPrimitives';
+import { GlassToggle } from '../ui/GlassToggle';
 import { ShopCard } from '../ui/ShopCard';
 
 interface FavoritesScreenProps {
@@ -83,6 +87,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onOpenFavorites,
   onOpenVault,
 }) => {
+  const { soundEnabled, setSoundEnabled } = useUISound();
   const [notificationsOn, setNotificationsOn] = useState(true);
   const [activeSheet, setActiveSheet] = useState<'addresses' | 'payments' | 'help' | 'privacy' | null>(
     null
@@ -300,6 +305,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            borderBottom: '1px solid rgba(32,35,49,0.06)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -309,12 +315,36 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <div style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>Minimize spring &amp; float animations</div>
             </div>
           </div>
-          <input
-            type="checkbox"
+          <GlassToggle
             checked={reducedMotion}
-            onChange={onToggleReducedMotion}
-            aria-label="Toggle reduced motion"
-            style={{ width: 18, height: 18, accentColor: '#125BCE', cursor: 'pointer' }}
+            onChange={() => onToggleReducedMotion()}
+            ariaLabel="Toggle reduced motion"
+          />
+        </div>
+
+        <div
+          style={{
+            padding: '12px 0',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            {soundEnabled ? (
+              <Volume2 size={17} color="#125BCE" />
+            ) : (
+              <VolumeX size={17} color="#5F7584" />
+            )}
+            <div>
+              <div style={{ fontSize: 13.5, fontWeight: 600 }}>Interface Sounds</div>
+              <div style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>Soft clicks, likes &amp; booking chimes</div>
+            </div>
+          </div>
+          <GlassToggle
+            checked={soundEnabled}
+            onChange={setSoundEnabled}
+            ariaLabel="Toggle interface sounds"
           />
         </div>
       </div>

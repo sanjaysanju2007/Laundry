@@ -18,9 +18,9 @@ import type {
 } from '../../types/rinsely';
 import { ORDER_STAGES } from '../../types/rinsely';
 import { PriceDisplay, StatusBadge } from '../ui/GlassPrimitives';
+import { ServiceCategorySelector } from '../ui/ServiceCategorySelector';
 import { ShopCard } from '../ui/ShopCard';
 import { OffersSpotlight } from './OffersSpotlight';
-import { ServiceDiscoverySection } from './ServiceDiscoverySection';
 
 interface HomeScreenProps {
   userName: string;
@@ -195,7 +195,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--ink-muted)', fontSize: 13.5 }}>
           <Search size={17} color="#125BCE" />
-          <span>Search dry clean, sneakers, ateliers…</span>
+          <span>Search laundry shops or services</span>
         </div>
         <span
           style={{
@@ -295,14 +295,33 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </motion.div>
       )}
 
-      {/* COMPACT VISUAL SERVICE DISCOVERY ("What needs a refresh?") */}
-      <ServiceDiscoverySection
-        shops={shops}
-        selectedCategory={selectedCategory}
-        onSelectCategory={onSelectCategory}
-        layout="mobile"
-        reducedMotion={reducedMotion}
-      />
+      {/* 4 Main Service Categories + More Sheet */}
+      <section aria-label="Services" style={{ marginBottom: 20 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+          <h3 className="rns-type-section">Services</h3>
+          {selectedCategory !== 'all' && (
+            <button
+              type="button"
+              onClick={() => onSelectCategory('all')}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: '#125BCE',
+                fontSize: 12.5,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Show all
+            </button>
+          )}
+        </div>
+        <ServiceCategorySelector
+          selectedCategory={selectedCategory}
+          onSelectCategory={onSelectCategory}
+          layoutIdPrefix="home-cat"
+        />
+      </section>
 
       {/* Quick Reorder Card */}
       {lastCompletedOrder && (

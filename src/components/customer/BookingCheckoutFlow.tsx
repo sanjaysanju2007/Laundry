@@ -23,7 +23,9 @@ import type {
   ServiceCategoryId,
 } from '../../types/rinsely';
 import { computeOfferDiscount } from '../../utils/authCrypto';
+import { useUISound } from '../../hooks/useUISound';
 import { StatusBadge, SuccessAnimation } from '../ui/GlassPrimitives';
+import { SuccessButton, type SuccessButtonState } from '../ui/SuccessButton';
 
 interface BookingCheckoutFlowProps {
   shop: LaundryShop;
@@ -64,6 +66,8 @@ export const BookingCheckoutFlow: React.FC<BookingCheckoutFlowProps> = ({
   const [applyPromo, setApplyPromo] = useState(true);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethodType>('upi');
   const [upiId, setUpiId] = useState('aarav@okicici');
+  const { play } = useUISound();
+  const [bookingState, setBookingState] = useState<SuccessButtonState>('idle');
   const [createdOrder, setCreatedOrder] = useState<LaundryOrder | null>(null);
 
   const lineItems: OrderLineItem[] = useMemo(() => {
@@ -112,6 +116,8 @@ export const BookingCheckoutFlow: React.FC<BookingCheckoutFlowProps> = ({
     : 'Save ₹60 on orders ₹200+';
 
   const adjustQty = (id: string, delta: number) => {
+    if (delta > 0) play('addService');
+    else play('tap');
     setQuantities((prev) => {
       const next = Math.max(0, (prev[id] ?? 0) + delta);
       return { ...prev, [id]: next };
@@ -119,43 +125,60 @@ export const BookingCheckoutFlow: React.FC<BookingCheckoutFlowProps> = ({
   };
 
   const handleConfirmOrder = () => {
+    if (bookingState === 'loading' || bookingState === 'success') return;
+    setBookingState('loading');
+    play('tap');
+
     const addr = addresses.find((a) => a.id === selectedAddressId) ?? addresses[0];
     const svc = SERVICE_CATEGORIES.find((c) => c.id === selectedService);
-    const newOrder: LaundryOrder = {
-      id: `RNS-${Math.floor(8500 + Math.random() * 1400)}`,
-      shopId: shop.id,
-      shopName: shop.name,
-      shopImage: shop.image,
-      customerName: userName,
-      customerPhone: '+91 98450 22190',
-      serviceCategory: selectedService,
-      serviceLabel: svc?.name ?? 'Laundry Care',
-      items: lineItems,
-      specialInstructions: instructions.trim() || 'Standard fabric-safe care',
-      pickupAddress: addr?.address ?? 'Indiranagar, Bengaluru',
-      pickupDate,
-      pickupSlot,
-      deliverySpeed,
-      subtotal,
-      pickupFee: pickupFee + expressFee,
-      discount,
-      total,
-      paymentMethod,
-      paymentStatus: paymentMethod === 'cod' ? 'pending_cod' : 'paid',
-      status: 'active',
-      stageIndex: 0,
-      estimatedCompletion: deliverySpeed === 'express' ? 'Tomorrow, 10:00 AM' : 'Tomorrow, 6:30 PM',
-      createdAt: 'Just now',
-      rider: {
-        name: 'Karthik Rao',
-        phone: '+91 99001 44512',
-        vehicle: 'Electric Scooter • KA 03 EV 4192',
-        rating: 4.9,
-      },
-    };
-    setCreatedOrder(newOrder);
-    onOrderCreated(newOrder);
-    setStep('success');
+
+    setTimeout(() => {
+      try {
+        const newOrder: LaundryOrder = {
+          id: `RNS-${Math.floor(8500 + Math.random() * 1400)}`,
+          shopId: shop.id,
+          shopName: shop.name,
+          shopImage: shop.image,
+          customerName: userName,
+          customerPhone: '+91 98450 22190',
+          serviceCategory: selectedService,
+          serviceLabel: svc?.name ?? 'Laundry Care',
+          items: lineItems,
+          specialInstructions: instructions.trim() || 'Standard fabric-safe care',
+          pickupAddress: addr?.address ?? 'Indiranagar, Bengaluru',
+          pickupDate,
+          pickupSlot,
+          deliverySpeed,
+          subtotal,
+          pickupFee: pickupFee + expressFee,
+          discount,
+          total,
+          paymentMethod,
+          paymentStatus: paymentMethod === 'cod' ? 'pending_cod' : 'paid',
+          status: 'active',
+          stageIndex: 0,
+          estimatedCompletion: deliverySpeed === 'express' ? 'Tomorrow, 10:00 AM' : 'Tomorrow, 6:30 PM',
+          createdAt: 'Just now',
+          rider: {
+            name: 'Karthik Rao',
+            phone: '+91 99001 44512',
+            vehicle: 'Electric Scooter • KA 03 EV 4192',
+            rating: 4.9,
+          },
+        };
+        setCreatedOrder(newOrder);
+        onOrderCreated(newOrder);
+        setBookingState('success');
+        play(paymentMethod === 'cod' ? 'confirm' : 'success');
+
+        setTimeout(() => {
+          setStep('success');
+        }, 620);
+      } catch {
+        setBookingState('error');
+        play('error');
+      }
+    }, 520);
   };
 
   return (
@@ -653,15 +676,20 @@ export const BookingCheckoutFlow: React.FC<BookingCheckoutFlowProps> = ({
                   Continue to Pay
                 </button>
               ) : (
-                <button
-                  type="button"
-                  className="rns-btn rns-btn-primary"
-                  style={{ padding: '0 22px' }}
+                <SuccessButton
+                  state={bookingState}
+                  idleLabel={
+                    <>
+                      <Sparkles size={15} />
+                      <span>{paymentMethod === 'cod' ? 'Confirm booking' : `Pay ${formatINR(total)}`}</span>
+                    </>
+                  }
+                  loadingLabel="Confirming..."
+                  successLabel="Booking confirmed!"
+                  errorLabel="Retry booking"
                   onClick={handleConfirmOrder}
-                >
-                  <Sparkles size={15} />
-                  {paymentMethod === 'cod' ? 'Confirm booking' : `Pay ${formatINR(total)}`}
-                </button>
+                  style={{ padding: '0 22px' }}
+                />
               )}
             </div>
           </div>

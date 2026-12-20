@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { ArrowRight, Download, RotateCcw } from 'lucide-react';
+import { ArrowRight, Calendar, Clock, Download, RotateCcw } from 'lucide-react';
 import { formatINR } from '../../data/mockData';
 import type { LaundryOrder } from '../../types/rinsely';
 import { ORDER_STAGES } from '../../types/rinsely';
+import { AnimatedSegmentControl } from '../ui/AnimatedSegmentControl';
 import { BottomSheet, StatusBadge } from '../ui/GlassPrimitives';
 
 interface OrdersScreenProps {
@@ -58,47 +59,23 @@ export const OrdersScreen: React.FC<OrdersScreenProps> = ({
       <div style={{ marginBottom: 16 }}>
         <h1 className="rns-type-page">Your orders</h1>
         <p className="rns-type-support" style={{ marginTop: 3 }}>
-          Track active pickups, reorder favorites, or save receipts
+          Track your pickup, delivery, and past orders.
         </p>
       </div>
 
-      {/* Segmented Control */}
-      <div
-        className="rns-glass"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(3, 1fr)',
-          padding: 4,
-          borderRadius: 18,
-          marginBottom: 16,
-        }}
-      >
-        {(['active', 'completed', 'cancelled'] as const).map((key) => {
-          const count = orders.filter((o) => o.status === key).length;
-          const active = tab === key;
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              style={{
-                border: 'none',
-                borderRadius: 14,
-                padding: '9px 6px',
-                fontSize: 12.5,
-                fontWeight: 700,
-                cursor: 'pointer',
-                textTransform: 'capitalize',
-                background: active ? '#FFFFFF' : 'transparent',
-                color: active ? 'var(--accent-blue)' : 'var(--ink-muted)',
-                boxShadow: active ? 'var(--shadow-soft)' : 'none',
-                transition: 'all 0.2s ease',
-              }}
-            >
-              {key} ({count})
-            </button>
-          );
-        })}
+      {/* Liquid Glass Segmented Control */}
+      <div style={{ marginBottom: 16 }}>
+        <AnimatedSegmentControl
+          layoutId="orders-tab-pill"
+          ariaLabel="Order filter"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { id: 'active', label: 'Active', count: orders.filter((o) => o.status === 'active').length },
+            { id: 'completed', label: 'Past', count: orders.filter((o) => o.status === 'completed').length },
+            { id: 'cancelled', label: 'Cancelled', count: orders.filter((o) => o.status === 'cancelled').length },
+          ]}
+        />
       </div>
 
       {filtered.length === 0 ? (
@@ -131,9 +108,30 @@ export const OrdersScreen: React.FC<OrdersScreenProps> = ({
                       />
                     </div>
                     <div style={{ fontSize: 12, color: 'var(--ink-muted)', marginTop: 2 }}>
-                      {order.id} • {order.serviceLabel} • {order.createdAt}
+                      {order.id} · {order.serviceLabel}
                     </div>
                   </div>
+                </div>
+
+                {/* Pickup Date & Estimated Delivery */}
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    gap: 12,
+                    marginTop: 10,
+                    fontSize: 12,
+                    color: '#3E5463',
+                  }}
+                >
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                    <Calendar size={13} color="#125BCE" />
+                    Pickup: {order.pickupDate}
+                  </span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                    <Clock size={13} color="#16B8A6" />
+                    {order.estimatedCompletion}
+                  </span>
                 </div>
 
                 <div

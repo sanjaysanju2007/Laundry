@@ -290,12 +290,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               <div style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>Live stage &amp; rider updates</div>
             </div>
           </div>
-          <input
-            type="checkbox"
+          <GlassToggle
             checked={notificationsOn}
-            onChange={() => setNotificationsOn(!notificationsOn)}
-            aria-label="Toggle notifications"
-            style={{ width: 18, height: 18, accentColor: '#125BCE', cursor: 'pointer' }}
+            onChange={setNotificationsOn}
+            ariaLabel="Toggle notifications"
           />
         </div>
 

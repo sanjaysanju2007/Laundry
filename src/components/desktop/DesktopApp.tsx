@@ -31,6 +31,7 @@ import { RinselyLogo } from '../ui/GlassPrimitives';
 import { ShopCard } from '../ui/ShopCard';
 import { OffersPage } from '../customer/OffersPage';
 import { OffersSpotlight } from '../customer/OffersSpotlight';
+import { HomeInlineSearch } from '../customer/HomeInlineSearch';
 import { OrdersScreen } from '../customer/OrdersScreen';
 import { ServiceDiscoverySection } from '../customer/ServiceDiscoverySection';
 import { FavoritesScreen, ProfileScreen } from '../customer/ProfileScreen';
@@ -297,6 +298,20 @@ export const DesktopApp: React.FC<DesktopAppProps> = ({
             {/* DESKTOP CUSTOMER HOME */}
             {customerTab === 'home' && (
               <div className="rns-animate-in">
+                {/* INLINE SEARCH BAR & LIVE DROPDOWN */}
+                <HomeInlineSearch
+                  shops={shops}
+                  selectedCategory={selectedCategory}
+                  onSelectCategory={onSelectCategory}
+                  onSelectShop={onSelectShop}
+                  onSeeAllResults={(q, cat) => {
+                    setExploreQuery(q);
+                    onSelectCategory(cat);
+                    onCustomerTabChange('explore');
+                  }}
+                  layout="desktop"
+                />
+
                 {/* NEW OFFERS SECTION AT THE VERY TOP */}
                 <OffersSpotlight
                   offers={offers}

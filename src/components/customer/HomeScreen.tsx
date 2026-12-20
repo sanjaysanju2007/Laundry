@@ -6,8 +6,8 @@ import {
   ChevronDown,
   MapPin,
   RotateCcw,
-  Search,
 } from 'lucide-react';
+import { HomeInlineSearch } from './HomeInlineSearch';
 import { SERVICE_CATEGORIES, formatINR } from '../../data/mockData';
 import type {
   LaundryOrder,
@@ -28,6 +28,7 @@ interface HomeScreenProps {
   onOpenAddressPicker: () => void;
   onOpenNotifications: () => void;
   onSearchFocus: (query?: string) => void;
+  onSeeAllResults: (query: string, category: ServiceCategoryId | 'all') => void;
   selectedCategory: ServiceCategoryId | 'all';
   onSelectCategory: (categoryId: ServiceCategoryId | 'all') => void;
   shops: LaundryShop[];
@@ -53,6 +54,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenAddressPicker,
   onOpenNotifications,
   onSearchFocus,
+  onSeeAllResults,
   selectedCategory,
   onSelectCategory,
   shops,
@@ -177,39 +179,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </h1>
       </div>
 
-      <button
-        type="button"
-        onClick={() => onSearchFocus('')}
-        className="rns-glass-strong"
-        style={{
-          width: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '13px 16px',
-          borderRadius: 22,
-          cursor: 'pointer',
-          marginBottom: 18,
-          textAlign: 'left',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--ink-muted)', fontSize: 13.5 }}>
-          <Search size={17} color="#125BCE" />
-          <span>Search laundry shops or services</span>
-        </div>
-        <span
-          style={{
-            fontSize: 11,
-            fontWeight: 700,
-            color: '#FFFFFF',
-            background: 'linear-gradient(135deg, #125BCE 0%, #2878F0 100%)',
-            padding: '5px 11px',
-            borderRadius: 99,
-          }}
-        >
-          Explore
-        </span>
-      </button>
+      {/* Inline Expandable Home Search (stays on Home until "See all results") */}
+      <HomeInlineSearch
+        shops={shops}
+        selectedCategory={selectedCategory}
+        onSelectCategory={onSelectCategory}
+        onSelectShop={onSelectShop}
+        onSeeAllResults={onSeeAllResults}
+        layout="mobile"
+      />
 
       {/* OFFERS SECTION AT TOP */}
       <OffersSpotlight

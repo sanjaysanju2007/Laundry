@@ -12,6 +12,7 @@ import {
   User,
 } from 'lucide-react';
 import type { AppRole, CustomerTab, PartnerTab } from '../../types/rinsely';
+import { useOverlayContext } from '../../context/overlayHooks';
 import { useUISound } from '../../hooks/useUISound';
 
 export interface LiquidGlassNavigationProps {
@@ -105,8 +106,13 @@ export const LiquidGlassNavigation: React.FC<LiquidGlassNavigationProps> = ({
   ];
 
   const { play } = useUISound();
+  const { shouldHideBottomNav } = useOverlayContext();
   const items = role === 'customer' ? customerItems : partnerItems;
   const activeId = role === 'customer' ? customerTab : partnerTab;
+
+  if (shouldHideBottomNav) {
+    return null;
+  }
 
   return (
     <div className="rns-bottom-nav-wrap">

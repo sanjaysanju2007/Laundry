@@ -19,6 +19,8 @@ import type {
   PartnerVerificationStatus,
   PromoOffer,
 } from '../../types/rinsely';
+import { OverlayPortal } from '../../context/OverlayContext';
+import { useOverlayRegistration } from '../../context/overlayHooks';
 import { formatMobileDisplay, isOfferCurrentlyValid } from '../../utils/authCrypto';
 
 interface AdminConsoleModalProps {
@@ -66,6 +68,10 @@ export const AdminConsoleModal: React.FC<AdminConsoleModalProps> = ({
   const [offerActionType, setOfferActionType] = useState<OfferActionType>('book-promo');
   const [offerTheme, setOfferTheme] = useState<PromoOffer['accentTheme']>('ocean');
   const [offerImage, setOfferImage] = useState('/images/svc-wash-fold.jpg');
+  const { zIndex } = useOverlayRegistration('admin-console-modal', open, onClose, {
+    hideBottomNav: true,
+    hideBookingBar: true,
+  });
 
   if (!open) return null;
 
@@ -140,23 +146,24 @@ export const AdminConsoleModal: React.FC<AdminConsoleModalProps> = ({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="RINSELY Admin Review Console"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 85,
-        background: 'rgba(23, 45, 59, 0.45)',
-        backdropFilter: 'blur(8px)',
-        WebkitBackdropFilter: 'blur(8px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 16,
-      }}
-    >
+    <OverlayPortal>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="RINSELY Admin Review Console"
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex,
+          background: 'rgba(23, 45, 59, 0.45)',
+          backdropFilter: 'blur(8px)',
+          WebkitBackdropFilter: 'blur(8px)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: 16,
+        }}
+      >
       <div
         className="rns-glass-strong"
         style={{
@@ -658,5 +665,6 @@ export const AdminConsoleModal: React.FC<AdminConsoleModalProps> = ({
         </div>
       </div>
     </div>
+    </OverlayPortal>
   );
 };

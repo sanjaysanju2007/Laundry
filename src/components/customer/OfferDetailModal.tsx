@@ -13,6 +13,8 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import type { PromoOffer } from '../../types/rinsely';
+import { OverlayPortal } from '../../context/OverlayContext';
+import { useOverlayRegistration } from '../../context/overlayHooks';
 import { evaluateOfferEligibility, formatOfferDate } from '../../utils/authCrypto';
 import { copyCodeToClipboard, getOfferTerms, OFFER_THEME_MAP } from './offerTheme';
 
@@ -32,6 +34,10 @@ export const OfferDetailModal: React.FC<OfferDetailModalProps> = ({
   onToast,
 }) => {
   const [copied, setCopied] = useState(false);
+  const { zIndex } = useOverlayRegistration('offer-detail-modal', Boolean(offer), onClose, {
+    hideBottomNav: true,
+    hideBookingBar: true,
+  });
 
   if (!offer) return null;
 
@@ -51,14 +57,15 @@ export const OfferDetailModal: React.FC<OfferDetailModalProps> = ({
   };
 
   return (
-    <div
-      className="rns-sheet-backdrop is-fullscreen-sheet"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Offer details: ${offer.headline}`}
-      style={{ zIndex: 75 }}
-    >
+    <OverlayPortal>
+      <div
+        className="rns-sheet-backdrop is-fullscreen-sheet"
+        onClick={onClose}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Offer details: ${offer.headline}`}
+        style={{ zIndex }}
+      >
       <motion.div
         initial={{ opacity: 0, y: 24, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -332,5 +339,6 @@ export const OfferDetailModal: React.FC<OfferDetailModalProps> = ({
         </div>
       </motion.div>
     </div>
+    </OverlayPortal>
   );
 };

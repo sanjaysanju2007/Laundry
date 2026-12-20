@@ -23,6 +23,8 @@ import type {
   ServiceCategoryId,
 } from '../../types/rinsely';
 import { computeOfferDiscount } from '../../utils/authCrypto';
+import { OverlayPortal } from '../../context/OverlayContext';
+import { useOverlayRegistration } from '../../context/overlayHooks';
 import { useUISound } from '../../hooks/useUISound';
 import { StatusBadge, SuccessAnimation } from '../ui/GlassPrimitives';
 import { SuccessButton, type SuccessButtonState } from '../ui/SuccessButton';
@@ -50,6 +52,10 @@ export const BookingCheckoutFlow: React.FC<BookingCheckoutFlowProps> = ({
 }) => {
   const [step, setStep] = useState<'configure' | 'checkout' | 'success'>('configure');
   const [selectedService, setSelectedService] = useState<ServiceCategoryId>(initialCategory);
+  const { zIndex } = useOverlayRegistration('booking-checkout-flow', true, onClose, {
+    hideBottomNav: true,
+    hideBookingBar: true,
+  });
 
   const [quantities, setQuantities] = useState<Record<string, number>>(() => {
     const firstItem = shop.priceList.find((p) => p.categoryId === initialCategory) ?? shop.priceList[0];
@@ -182,12 +188,14 @@ export const BookingCheckoutFlow: React.FC<BookingCheckoutFlowProps> = ({
   };
 
   return (
-    <div
-      className="rns-sheet-backdrop is-fullscreen-sheet"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-    >
+    <OverlayPortal>
+      <div
+        className="rns-sheet-backdrop is-fullscreen-sheet"
+        style={{ zIndex }}
+        onClick={onClose}
+        role="dialog"
+        aria-modal="true"
+      >
       <div
         className="rns-sheet-modal is-compact-modal rns-animate-in"
         onClick={(e) => e.stopPropagation()}
@@ -235,7 +243,7 @@ export const BookingCheckoutFlow: React.FC<BookingCheckoutFlowProps> = ({
                 <label className="rns-type-card" style={{ display: 'block', marginBottom: 10 }}>
                   What needs a refresh?
                 </label>
-                <div className="rns-hscroll">
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                   {shop.services.map((catId) => {
                     const cat = SERVICE_CATEGORIES.find((c) => c.id === catId);
                     if (!cat) return null;
@@ -247,13 +255,17 @@ export const BookingCheckoutFlow: React.FC<BookingCheckoutFlowProps> = ({
                         onClick={() => setSelectedService(catId)}
                         className="rns-btn"
                         style={{
-                          padding: '9px 14px',
-                          borderRadius: 16,
+                          minHeight: 36,
+                          padding: '8px 14px',
+                          borderRadius: 99,
                           fontSize: 12.5,
                           whiteSpace: 'nowrap',
-                          background: active ? 'var(--accent-blue)' : '#FFFFFF',
-                          color: active ? '#fff' : 'var(--ink-secondary)',
-                          border: '1px solid rgba(32,35,49,0.08)',
+                          flexShrink: 0,
+                          background: active
+                            ? 'linear-gradient(135deg, #125BCE 0%, #2878F0 100%)'
+                            : 'rgba(255, 255, 255, 0.92)',
+                          color: active ? '#FFFFFF' : '#172D3B',
+                          border: active ? '1px solid transparent' : '1px solid rgba(23, 45, 59, 0.10)',
                         }}
                       >
                         {cat.name}
@@ -696,5 +708,6 @@ export const BookingCheckoutFlow: React.FC<BookingCheckoutFlowProps> = ({
         )}
       </div>
     </div>
+    </OverlayPortal>
   );
 };

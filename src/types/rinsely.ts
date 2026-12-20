@@ -33,6 +33,7 @@ export interface ShopPriceItem {
   unit: string;
   price: number;
   popular?: boolean;
+  description?: string;
 }
 
 export interface ShopReview {

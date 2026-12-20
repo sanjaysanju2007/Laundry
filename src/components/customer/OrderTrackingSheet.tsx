@@ -12,6 +12,8 @@ import {
 import { formatINR } from '../../data/mockData';
 import type { LaundryOrder, OrderStageIndex } from '../../types/rinsely';
 import { ORDER_STAGES } from '../../types/rinsely';
+import { OverlayPortal } from '../../context/OverlayContext';
+import { useOverlayRegistration } from '../../context/overlayHooks';
 import { StatusBadge } from '../ui/GlassPrimitives';
 
 interface OrderTrackingSheetProps {
@@ -28,6 +30,10 @@ export const OrderTrackingSheet: React.FC<OrderTrackingSheetProps> = ({
   onOpenVault,
 }) => {
   const [contactToast, setContactToast] = useState<string | null>(null);
+  const { zIndex } = useOverlayRegistration('order-tracking-sheet', true, onClose, {
+    hideBottomNav: true,
+    hideBookingBar: true,
+  });
   const currentStage = ORDER_STAGES[order.stageIndex];
   const progressPct = Math.round(((order.stageIndex + 1) / ORDER_STAGES.length) * 100);
 
@@ -43,12 +49,14 @@ export const OrderTrackingSheet: React.FC<OrderTrackingSheetProps> = ({
   };
 
   return (
-    <div
-      className="rns-sheet-backdrop is-fullscreen-sheet"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-    >
+    <OverlayPortal>
+      <div
+        className="rns-sheet-backdrop is-fullscreen-sheet"
+        style={{ zIndex }}
+        onClick={onClose}
+        role="dialog"
+        aria-modal="true"
+      >
       <div
         className="rns-sheet-modal is-compact-modal rns-animate-in"
         onClick={(e) => e.stopPropagation()}
@@ -361,5 +369,6 @@ export const OrderTrackingSheet: React.FC<OrderTrackingSheetProps> = ({
         </div>
       </div>
     </div>
+    </OverlayPortal>
   );
 };

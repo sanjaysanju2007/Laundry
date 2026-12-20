@@ -28,6 +28,7 @@ import type {
   VaultPerspective,
 } from './types/rinsely';
 import { AdminConsoleModal } from './components/admin/AdminConsoleModal';
+import { OverlayProvider } from './context/OverlayContext';
 import { AnimatedPageTransition } from './components/ui/AnimatedPageTransition';
 import { AquaBackground } from './components/ui/AquaBackground';
 import { BottomSheet, RinselyLogo } from './components/ui/GlassPrimitives';
@@ -324,7 +325,8 @@ export function App() {
     isDesktopViewport && !forceMobilePreview && onboardingStep === 'ready';
 
   return (
-    <MotionConfig reducedMotion={reducedMotion ? 'always' : 'user'}>
+    <OverlayProvider>
+      <MotionConfig reducedMotion={reducedMotion ? 'always' : 'user'}>
       {showDesktopExperience ? (
         <DesktopApp
           role={role}
@@ -469,6 +471,11 @@ export function App() {
                         if (q.trim()) {
                           setExploreCategory('all');
                         }
+                        setCustomerTab('explore');
+                      }}
+                      onSeeAllResults={(q, cat) => {
+                        setExploreQuery(q);
+                        setExploreCategory(cat);
                         setCustomerTab('explore');
                       }}
                       selectedCategory={exploreCategory}
@@ -620,7 +627,6 @@ export function App() {
             onToggleFavorite={toggleFavorite}
             onClose={() => setActiveShop(null)}
             onBookNow={(shop, preselectedCategory) => {
-              setActiveShop(null);
               setBookingContext({
                 shop,
                 category: preselectedCategory ?? shop.services[0],
@@ -642,6 +648,7 @@ export function App() {
             onOrderCreated={handleOrderCreated}
             onOpenTracking={(order) => {
               setBookingContext(null);
+              setActiveShop(null);
               setTrackingOrderId(order.id);
               setCustomerTab('orders');
             }}
@@ -793,7 +800,7 @@ export function App() {
                 top: 16,
                 left: '50%',
                 transform: 'translateX(-50%)',
-                zIndex: 90,
+                zIndex: 2000,
                 padding: '9px 16px',
                 borderRadius: 99,
                 display: 'inline-flex',
@@ -812,6 +819,7 @@ export function App() {
           )}
         </AnimatePresence>
     </MotionConfig>
+    </OverlayProvider>
   );
 }
 

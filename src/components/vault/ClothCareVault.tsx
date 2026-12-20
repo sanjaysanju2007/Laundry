@@ -24,6 +24,8 @@ import type {
   VaultPerspective,
   VaultPhoto,
 } from '../../types/rinsely';
+import { OverlayPortal } from '../../context/OverlayContext';
+import { useOverlayRegistration } from '../../context/overlayHooks';
 import { BottomSheet, StatusBadge } from '../ui/GlassPrimitives';
 
 interface ClothCareVaultProps {
@@ -120,6 +122,10 @@ export const ClothCareVault: React.FC<ClothCareVaultProps> = ({
 }) => {
   const [perspective, setPerspective] = useState<VaultPerspective>(initialPerspective);
   const [selectedId, setSelectedId] = useState<string | null>(initialRecordId);
+  const { zIndex } = useOverlayRegistration('clothcare-vault-modal', true, onClose, {
+    hideBottomNav: true,
+    hideBookingBar: true,
+  });
   const [dossierTab, setDossierTab] = useState<'before' | 'during' | 'after' | 'dispute'>('before');
   const [showNewModal, setShowNewModal] = useState(false);
 
@@ -451,13 +457,14 @@ export const ClothCareVault: React.FC<ClothCareVaultProps> = ({
   ).length;
 
   return (
-    <div
-      className="rns-sheet-backdrop is-fullscreen-sheet"
-      style={{ zIndex: 70 }}
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-    >
+    <OverlayPortal>
+      <div
+        className="rns-sheet-backdrop is-fullscreen-sheet"
+        style={{ zIndex }}
+        onClick={onClose}
+        role="dialog"
+        aria-modal="true"
+      >
       <div
         className="rns-sheet-modal rns-animate-in"
         onClick={(e) => e.stopPropagation()}
@@ -1332,5 +1339,6 @@ export const ClothCareVault: React.FC<ClothCareVaultProps> = ({
         </BottomSheet>
       </div>
     </div>
+    </OverlayPortal>
   );
 };
